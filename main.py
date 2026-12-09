@@ -43,7 +43,7 @@ def parse_candle(raw):
 
 class Trend:
     def __init__(self):
-        self.closes = deque(maxlen=32)
+        self.closes = deque(maxlen=80)
         self.fast = None
         self.slow = None
 
@@ -54,8 +54,8 @@ class Trend:
         if self.fast is None:
             self.fast = self.slow = scaled
         else:
-            self.fast = (7 * self.fast + 2 * scaled) // 9
-            self.slow = (31 * self.slow + 2 * scaled) // 33
+            self.fast = (19 * self.fast + 2 * scaled) // 21
+            self.slow = (79 * self.slow + 2 * scaled) // 81
         return was_below and self.fast > self.slow
 
 
@@ -170,12 +170,12 @@ class Bot:
                 self.book.paused = False
             return HOLD
         self.book.update_brake(crossed)
-        if len(trend.closes) < 32:
+        if len(trend.closes) < 80:
             return HOLD
         held = self.book.qty[row["asset"]] > 0
-        if (not held and not self.book.paused and trend.fast > trend.slow
+        if (not held and not self.book.paused and crossed
                 and row["close"] * EMA_SCALE > trend.slow):
-            action, pct = "buy", 30
+            action, pct = "buy", 20
         elif held and trend.fast < trend.slow:
             action, pct = "sell", 100
         else:

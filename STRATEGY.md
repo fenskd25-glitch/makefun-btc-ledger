@@ -1,15 +1,18 @@
 # Integer EMA trend following
 
-Each asset has independent EMA(8) and EMA(32) state. The first close seeds
+Each asset has independent EMA(20) and EMA(80) state. The first close seeds
 both averages. A close is scaled by 1,000,000; subsequent updates are
-`(7 * fast + 2 * close_scaled) // 9` and
-`(31 * slow + 2 * close_scaled) // 33`. The bot answers hold until the asset
-has at least 32 candle observations. Missing candles are not synthesized.
+`(19 * fast + 2 * close_scaled) // 21` and
+`(79 * slow + 2 * close_scaled) // 81`. The bot answers hold until the asset
+has at least 80 candle observations. Missing candles are not synthesized.
 
-With no quantity held, fast above slow and the current close above slow,
-the bot requests buy with pct 30. With a positive quantity and fast below
-slow, it requests sell with pct 100. Otherwise it answers hold. The EMA
-periods and entry size are fixed and were not tuned on the practice window.
+With no quantity held and the brake released, the bot requests buy with
+pct 20 (20% of total equity) only on a fresh crossover: fast was below or
+equal to slow before this candle's update and is now above slow, and the
+current close is above slow. With a positive quantity and fast below slow,
+it requests sell with pct 100. Otherwise it answers hold. This version's
+EMA periods and entry size were chosen by comparison on the practice
+window; performance there does not predict the final window's result.
 
 The internal BTC ledger starts at 1,000,000,000,000 pBTC. It reserves pending
 buy spends, sizes orders from total equity at the decision, applies each
